@@ -1,0 +1,20 @@
+{
+  "name": "teste-api-ebac",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "npx serverest",
+    "cy:run": "npx cypress run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "joi": "^17.12.0"
+  },
+  "devDependencies": {
+    "cypress": "^15.13.1"
+  }
+}
