@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "cypress-plugin-api": "^2.11.2",
     "joi": "^17.12.0"
   },
   "devDependencies": {

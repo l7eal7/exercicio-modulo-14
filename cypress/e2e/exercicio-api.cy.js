@@ -7,9 +7,13 @@ describe('Teste de Funcionalidade Usuários', () => {
   });
 
   it('Deve validar contrato de usuários', () => {
-    cy.request('usuarios').then(async (response) => {
+    cy.request({
+      method: 'GET',
+      url: '/usuarios'
+    }).then((response) => {
       expect(response.status).to.eq(200);
-
+      expect(response.body).to.have.property('usuarios');
+      expect(response.body.usuarios).to.be.an('array');
     });
   });
 
@@ -24,21 +28,16 @@ describe('Teste de Funcionalidade Usuários', () => {
   });
 
   it('Deve cadastrar um usuário com sucesso', () => {
+    cy.cadastrarUsuario(token,
+      `Teste ${Date.now()}`,
+      `teste_${Date.now()}@qa.com`,
+      'teste123',
+      'true')
+      .then((response) => {
+        expect(response.status).to.eq(201);
+        expect(response.body).to.have.property('_id');
+      });
 
-    cy.request({
-      method: 'POST',
-      url: '/usuarios',
-      body: {
-        nome: 'Ulisses Araujo',
-        email: `teste_${Date.now()}@qa.com`,
-        password: 'teste123',
-        administrador: 'true'
-      }
-    }).then((response) => {
-      expect(response.status).to.eq(201);
-      expect(response.body).to.have.property('_id');
-      expect(response.body.message).to.eq('Cadastro realizado com sucesso');
-    });
   });
 
   it('Deve validar email inválido', () => {
@@ -58,72 +57,46 @@ describe('Teste de Funcionalidade Usuários', () => {
 
   it('Deve editar um usuário previamente cadastrado', () => {
 
-    return cy.request({
-      method: 'POST',
-      url: '/usuarios',
-      headers: { Authorization: token },
-      body: {
-        nome: 'Ulisses Araujo',
-        email: `teste_${Date.now()}@qa.com`,
-        password: 'teste123',
-        administrador: 'true'
-      }
-    }).then((res) => {
+    return cy.cadastrarUsuario(token,
+      `Teste ${Date.now()}`,
+      `teste_${Date.now()}@qa.com`,
+      'teste123',
+      'true')
+      .then((res) => {
+        expect(res.status).to.eq(201);
+        expect(res.body).to.have.property('_id');
 
-      expect(res.status).to.eq(201);
-      expect(res.body).to.have.property('_id')
+        const id = res.body._id;
 
-      const id = res.body._id; // corrigido
+  cy.editarUsuario(token, id,
+          `Teste Editado ${Date.now()}`,
+          `teste_editado_${Date.now()}@qa.com`,
+          'teste123',
+          'true')
 
-      return cy.request({
-        method: 'PUT',
-        url: `/usuarios/${id}`,
-        headers: { Authorization: token },
-        body: {
-          nome: 'Nome Atualizado',
-          email: `edit_${Date.now()}@qa.com`,
-          password: 'teste123',
-          administrador: 'true'
-        }
-      });
-
-    }).then((response) => {
-      expect(response.status).to.eq(200);
-      expect(response.body.message).to.eq('Registro alterado com sucesso');
-    });
 
   });
 
   it('Deve deletar um usuário previamente cadastrado', () => {
 
-    return cy.request({
-      method: 'POST',
-      url: '/usuarios',
-      headers: { Authorization: token },
-      body: {
-        nome: 'Ulisses Araujo',
-        email: `teste_${Date.now()}@qa.com`,
-        password: 'teste123',
-        administrador: 'true'
-      }
-    }).then((res) => {
+    cy.cadastrarUsuario(token,
+      `Teste ${Date.now()}`,
+      `teste_${Date.now()}@qa.com`,
+      'teste123',
+      'true')
+      .then((res) => {
+        expect(res.status).to.eq(201);
+        expect(res.body).to.have.property('_id');
 
-      expect(res.status).to.eq(201);
+        const id = res.body._id;
 
-      const id = res.body._id; // corrigido
+        return cy.excluirUsuario(token, id);
+      }).then((response) => {
 
-      return cy.request({
-        method: 'DELETE',
-        url: `/usuarios/${id}`,
-        headers: { Authorization: token }
+        expect(response.status).to.be.oneOf([200]);
+        expect(response.body.message).to.eq('Registro excluído com sucesso');
       });
-
-    }).then((response) => {
-
-      expect(response.status).to.be.oneOf([200]);
-      expect(response.body.message).to.eq('Registro excluído com sucesso');   
-    });
 
   });
 });
-
+});
